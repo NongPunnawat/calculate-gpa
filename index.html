@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPA Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Kanit', 'Sarabun', sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #e0e0e0;
+            cursor: pointer;
+            font-family: 'Kanit', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .tab-btn.active {
+            background: #5b4ec8;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #5b4ec8;
+            padding-bottom: 10px;
+        }
+
+        .subject-row {
+            display: grid;
+            grid-template-columns: 2fr 1.5fr 1fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            font-family: 'Kanit', sans-serif;
+            font-size: 14px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #5b4ec8;
+            box-shadow: 0 0 5px rgba(91, 78, 200, 0.3);
+        }
+
+        .grade-display {
+            padding: 8px 10px;
+            background: #f0f0f0;
+            text-align: center;
+            font-weight: 600;
+            min-height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #ddd;
+        }
+
+        .delete-btn {
+            padding: 8px 10px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .delete-btn:hover {
+            background: #ff5252;
+        }
+
+        .semester-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+
+        .semester-selector label {
+            font-weight: 600;
+        }
+
+        .semester-selector select {
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+            font-family: 'Kanit', sans-serif;
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 15px;
+            border: none;
+            cursor: pointer;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .add-subject-btn {
+            background: #5b4ec8;
+            color: white;
+            width: 100%;
+        }
+
+        .calculate-btn {
+            background: #14b8a6;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .save-btn {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .clear-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .result-card {
+            background: #5b4ec8;
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .result-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .result-sub {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f0f0f0;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #ddd;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f9f9f9;
+        }
+
+        .advice-box {
+            background: #f0f9ff;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #5b4ec8;
+        }
+
+        .advice-box strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #5b4ec8;
+        }
+
+        .advice-box p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .status-item {
+            background: #f0f0f0;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+
+        .status-item strong {
+            display: block;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .status-item span {
+            font-size: 24px;
+        }
+
+        .history-item {
+            background: #f9f9f9;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #14b8a6;
+        }
+
+        .history-item strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .history-subjects {
+            font-size: 13px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .subject-row {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+
+            .results-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>GPA Calculator</h1>
+            <p>คำนวณเกรด GPA ของคุณแล้วได้คำแนะนำ</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('calculator')">คำนวณ</button>
+            <button class="tab-btn" onclick="switchTab('results')">ผลลัพธ์</button>
+            <button class="tab-btn" onclick="switchTab('advice')">คำแนะนำ</button>
+            <button class="tab-btn" onclick="switchTab('history')">ประวัติ</button>
+        </div>
+
+        <!-- Tab 1: Calculator -->
+        <div id="calculator" class="tab-content active">
+            <div class="card">
+                <h2>เพิ่มวิชาเรียน</h2>
+                
+                <div class="semester-selector">
+                    <label>ภาคเรียน:</label>
+                    <select id="semesterSelect" onchange="changeSemester()">
+                        <option value="1">ภาคเรียนที่ 1</option>
+                        <option value="2">ภาคเรียนที่ 2</option>
+                        <option value="3">ภาคเรียนที่ 3</option>
+                        <option value="4">ภาคเรียนที่ 4</option>
+                        <option value="5">ภาคเรียนที่ 5</option>
+                    </select>
+                </div>
+
+                <div id="subjectsContainer"></div>
+
+                <button class="add-subject-btn" onclick="addSubject()">เพิ่มวิชา</button>
+            </div>
+
+            <div class="action-buttons">
+                <button class="calculate-btn" onclick="calculateAll()">คำนวณ</button>
+                <button class="reset-btn" onclick="resetSemester()">รีเซ็ต</button>
+                <button class="save-btn" onclick="saveSemester()">บันทึก</button>
+            </div>
+        </div>
+
+        <!-- Tab 2: Results -->
+        <div id="results" class="tab-content">
+            <div class="results-grid">
+                <div class="result-card">
+                    <div class="result-label">GPA ภาคเรียน</div>
+                    <div class="result-value" id="semesterGpa">0.00</div>
+                    <div class="result-sub">ภาคนี้</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">GPAX</div>
+                    <div class="result-value" id="gpax">0.00</div>
+                    <div class="result-sub">สะสม</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">คะแนนเฉลี่ย</div>
+                    <div class="result-value" id="average">0.00</div>
+                    <div class="result-sub">ภาคนี้</div>
+                </div>
+                <div class="result-card">
+                    <div class="result-label">หน่วยกิจ</div>
+                    <div class="result-value" id="credits">0</div>
+                    <div class="result-sub">ภาคนี้</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>ตารางสรุป</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>วิชา</th>
+                            <th>คะแนน</th>
+                            <th>เกรด</th>
+                            <th>หน่วยกิจ</th>
+                            <th>Points</th>
+                        </tr>
+                    </thead>
+                    <tbody id="summaryTable"></tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>GPA สะสมตามภาคเรียน</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ภาคเรียน</th>
+                            <th>GPA</th>
+                            <th>รวมหน่วยกิจ</th>
+                            <th>GPAX</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cumulativeTable"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab 3: Advice -->
+        <div id="advice" class="tab-content">
+            <div class="card">
+                <h2>คำแนะนำและข้อเสนอแนะ</h2>
+                <div id="adviceContainer"></div>
+            </div>
+
+            <div class="card">
+                <h2>สถานะการเรียน</h2>
+                <div id="statusContainer"></div>
+            </div>
+        </div>
+
+        <!-- Tab 4: History -->
+        <div id="history" class="tab-content">
+            <div class="action-buttons">
+                <button class="calculate-btn" onclick="exportHistory()">ส่งออก CSV</button>
+                <button class="clear-btn" onclick="clearHistory()">ลบประวัติ</button>
+            </div>
+
+            <div id="historyContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        let allData = {};
+        let currentSemester = 1;
+
+        function loadData() {
+            const saved = localStorage.getItem('gpaData');
+            if (saved) {
+                allData = JSON.parse(saved);
+            } else {
+                for (let i = 1; i <= 8; i++) {
+                    allData[i] = [];
+                }
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('gpaData', JSON.stringify(allData));
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'results') renderResults();
+            if (tabName === 'advice') renderAdvice();
+            if (tabName === 'history') renderHistory();
+        }
+
+        function changeSemester() {
+            currentSemester = parseInt(document.getElementById('semesterSelect').value);
+            renderSubjects();
+        }
+
+        function renderSubjects() {
+            const container = document.getElementById('subjectsContainer');
+            container.innerHTML = '';
+
+            const subjects = allData[currentSemester] || [];
+
+            subjects.forEach((subject, index) => {
+                const row = document.createElement('div');
+                row.className = 'subject-row';
+                row.innerHTML = `
+                    <div class="form-group">
+                        <label>ชื่อวิชา</label>
+                        <input type="text" value="${subject.name}" onchange="updateSubject(${index}, 'name', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>คะแนน</label>
+                        <input type="number" min="0" max="100" value="${subject.score}" onchange="updateSubject(${index}, 'score', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>หน่วยกิจ</label>
+                        <input type="number" min="1" max="10" value="${subject.credit}" onchange="updateSubject(${index}, 'credit', this.value)">
+                    </div>
+                    <div class="form-group">
+                        <label>เกรด</label>
+                        <div class="grade-display">${getGrade(subject.score)}</div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteSubject(${index})">🗑️</button>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function updateSubject(index, field, value) {
+            if (!allData[currentSemester]) allData[currentSemester] = [];
+            if (!allData[currentSemester][index]) allData[currentSemester][index] = {};
+            allData[currentSemester][index][field] = field === 'score' || field === 'credit' ? parseFloat(value) : value;
+            saveData();
+            renderSubjects();
+        }
+
+        function addSubject() {
+            if (!allData[currentSemester]) allData[currentSemester] = [];
+            allData[currentSemester].push({ name: '', score: 0, credit: 3 });
+            saveData();
+            renderSubjects();
+        }
+
+        function deleteSubject(index) {
+            if (!allData[currentSemester]) return;
+            allData[currentSemester].splice(index, 1);
+            saveData();
+            renderSubjects();
+        }
+
+        function getGrade(score) {
+            if (score >= 80) return '4';
+            if (score >= 75) return '3.5';
+            if (score >= 70) return '3';
+            if (score >= 65) return '2.5';
+            if (score >= 60) return '2';
+            if (score >= 55) return '1.5';
+            if (score >= 50) return '1';
+            return '0';
+        }
+
+        function getGradePoint(score) {
+            if (score >= 80) return 4.0;
+            if (score >= 75) return 3.5;
+            if (score >= 70) return 3.0;
+            if (score >= 65) return 2.5;
+            if (score >= 60) return 2.0;
+            if (score >= 55) return 1.5;
+            if (score >= 50) return 1.0;
+            return 0.0;
+        }
+
+        function calculateGPA(subjects) {
+            if (!subjects || subjects.length === 0) return 0;
+            let totalPoints = 0;
+            let totalCredits = 0;
+            subjects.forEach(s => {
+                const point = getGradePoint(s.score);
+                totalPoints += point * s.credit;
+                totalCredits += s.credit;
+            });
+            return totalCredits === 0 ? 0 : (totalPoints / totalCredits).toFixed(2);
+        }
+
+        function calculateAll() {
+            renderResults();
+            switchTab('results');
+        }
+
+        function renderResults() {
+            const subjects = allData[currentSemester] || [];
+            const semesterGPA = calculateGPA(subjects);
+
+            let totalPoints = 0;
+            let totalCredits = 0;
+
+            for (let sem = 1; sem <= 5; sem++) {
+                const semSubjects = allData[sem] || [];
+                semSubjects.forEach(s => {
+                    const point = getGradePoint(s.score);
+                    totalPoints += point * s.credit;
+                    totalCredits += s.credit;
+                });
+            }
+
+            const gpax = totalCredits === 0 ? 0 : (totalPoints / totalCredits).toFixed(2);
+            const average = subjects.length === 0 ? 0 : (subjects.reduce((sum, s) => sum + s.score, 0) / subjects.length).toFixed(2);
+
+            document.getElementById('semesterGpa').textContent = semesterGPA;
+            document.getElementById('gpax').textContent = gpax;
+            document.getElementById('average').textContent = average;
+            document.getElementById('credits').textContent = subjects.reduce((sum, s) => sum + s.credit, 0);
+
+            const summaryTable = document.getElementById('summaryTable');
+            summaryTable.innerHTML = '';
+            subjects.forEach(s => {
+                const point = getGradePoint(s.score);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${s.name}</td>
+                    <td>${s.score}</td>
+                    <td>${getGrade(s.score)}</td>
+                    <td>${s.credit}</td>
+                    <td>${(point * s.credit).toFixed(2)}</td>
+                `;
+                summaryTable.appendChild(row);
+            });
+
+            const cumulativeTable = document.getElementById('cumulativeTable');
+            cumulativeTable.innerHTML = '';
+            let cumulativePoints = 0;
+            let cumulativeCredits = 0;
+            for (let sem = 1; sem <= 5; sem++) {
+                const semSubjects = allData[sem] || [];
+                if (semSubjects.length === 0) continue;
+                
+                semSubjects.forEach(s => {
+                    const point = getGradePoint(s.score);
+                    cumulativePoints += point * s.credit;
+                    cumulativeCredits += s.credit;
+                });
+
+                const semGPA = calculateGPA(semSubjects);
+                const semGPAX = cumulativeCredits === 0 ? 0 : (cumulativePoints / cumulativeCredits).toFixed(2);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>ภาคเรียนที่ ${sem}</td>
+                    <td>${semGPA}</td>
+                    <td>${semSubjects.reduce((sum, s) => sum + s.credit, 0)}</td>
+                    <td>${semGPAX}</td>
+                `;
+                cumulativeTable.appendChild(row);
+            }
+        }
+
+        function renderAdvice() {
+            const subjects = allData[currentSemester] || [];
+            const semesterGPA = calculateGPA(subjects);
+            const container = document.getElementById('adviceContainer');
+            container.innerHTML = '';
+
+            const lowScores = subjects.filter(s => s.score < 60);
+            const highScores = subjects.filter(s => s.score >= 80);
+
+            if (lowScores.length > 0) {
+                const box = document.createElement('div');
+                box.className = 'advice-box';
+                box.innerHTML = `
+                    <strong>วิชาที่ต้องปรับปรุง</strong>
+                    <p>คุณมีวิชาที่ได้คะแนนต่ำ: ${lowScores.map(s => s.name).join(', ')}</p>
+                    <p>ลองเพิ่มเวลาในการทำการบ้านและศึกษาเพิ่มเติม</p>
+                `;
+                container.appendChild(box);
+            }
+
+            if (highScores.length > 0) {
+                const box = document.createElement('div');
+                box.className = 'advice-box';
+                box.innerHTML = `
+                    <strong>วิชาที่ดีเยี่ยม</strong>
+                    <p>ยอดเยี่ยม! คุณดีในวิชา: ${highScores.map(s => s.name).join(', ')}</p>
+                `;
+                container.appendChild(box);
+            }
+
+            if (semesterGPA >= 3.5) {
+                const box = document.createElement('div');
+                box.className = 'advice-box';
+                box.innerHTML = `
+                    <strong>GPA เยี่ยม</strong>
+                    <p>GPA ของคุณเป็นเลิศ! ทำให้ดีขึ้นไปอีก</p>
+                `;
+                container.appendChild(box);
+            }
+
+            const statusContainer = document.getElementById('statusContainer');
+            statusContainer.innerHTML = `
+                <div class="status-item">
+                    <strong>GPA ปัจจุบัน: ${semesterGPA}</strong>
+                    <p>วิชา ${subjects.length} รายการ | หน่วยกิจ ${subjects.reduce((sum, s) => sum + s.credit, 0)} หน่วย</p>
+                </div>
+            `;
+        }
+
+        function resetSemester() {
+            if (confirm('ยืนยันการลบข้อมูลภาคเรียนนี้?')) {
+                allData[currentSemester] = [];
+                saveData();
+                renderSubjects();
+            }
+        }
+
+        function saveSemester() {
+            saveData();
+            alert('บันทึกสำเร็จ!');
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyContainer');
+            container.innerHTML = '';
+
+            for (let sem = 1; sem <= 5; sem++) {
+                const subjects = allData[sem] || [];
+                if (subjects.length === 0) continue;
+
+                const gpa = calculateGPA(subjects);
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `
+                    <strong>ภาคเรียนที่ ${sem} - GPA: ${gpa}</strong>
+                    <div class="history-subjects">
+                        ${subjects.map(s => `${s.name} (${s.score}) | `).join('')}
+                    </div>
+                `;
+                container.appendChild(item);
+            }
+
+            if (container.innerHTML === '') {
+                container.innerHTML = '<p style="text-align: center; color: #999;">ไม่มีประวัติ</p>';
+            }
+        }
+
+        function exportHistory() {
+            let csv = 'ภาคเรียน,วิชา,คะแนน,เกรด,หน่วยกิจ\n';
+            for (let sem = 1; sem <= 5; sem++) {
+                const subjects = allData[sem] || [];
+                subjects.forEach(s => {
+                    csv += `ภาคเรียนที่ ${sem},${s.name},${s.score},${getGrade(s.score)},${s.credit}\n`;
+                });
+            }
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'gpa_report.csv';
+            a.click();
+        }
+
+        function clearHistory() {
+            if (confirm('ยืนยันการลบประวัติทั้งหมด?')) {
+                allData = {};
+                for (let i = 1; i <= 8; i++) {
+                    allData[i] = [];
+                }
+                saveData();
+                renderHistory();
+            }
+        }
+
+        loadData();
+        renderSubjects();
+    </script>
+</body>
+</html>
